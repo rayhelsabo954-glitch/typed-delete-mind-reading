@@ -12,16 +12,27 @@ LINE = (
 )
 
 
+def validate(line):
+    """The gate wants one UTF-8 line of 1 to 280 characters."""
+    if not 1 <= len(line) <= 280:
+        raise ValueError(f"line is {len(line)} characters, want 1..280")
+    if "\n" in line or "\r" in line:
+        raise ValueError("line must be a single line")
+    if not line.strip():
+        raise ValueError("line must not be only whitespace")
+    return line
+
+
 def main():
-    assert 1 <= len(LINE) <= 280, len(LINE)
-    assert "\n" not in LINE
+    line = validate(LINE)
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "entry.txt")
     with open(path, "w", encoding="utf-8") as f:
-        f.write(LINE)
-    print(f"wrote {path}: {len(LINE)} characters")
-    print(LINE)
+        f.write(line)
+    os.chmod(path, 0o644)
+    print(f"wrote {path}: {len(line)} characters")
+    print(line)
 
 
 if __name__ == "__main__":
